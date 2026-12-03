@@ -2,6 +2,14 @@ exception ToDo of string
 
 let string_of_chars = List.fold_left (fun acc c -> acc ^ String.make 1 c) ""
 
+let count_newlines (s : string) : int =
+  let rec impl n idx =
+    match String.index_from_opt s idx '\n' with
+    | Some next_idx -> impl (n + 1) (next_idx + 1)
+    | None -> n
+  in
+  impl 0 0
+
 (** function to create a string representing a list of ints *)
 let string_of_int_list il =
   let rec impl = function

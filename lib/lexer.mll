@@ -94,12 +94,18 @@ rule read =
   parse
     | eof
     | nl+ eof { if is_token_queued() then get_queued_token() else Eof }
-    | nl+ ([' ' '\t']* as ws) {
-          Lexing.new_line lexbuf;
+    | (nl ([' ' '\t']* nl)*) as lines ([' ' '\t']* as ws) {
+          (*
+            this rule deals with newlines, indentation and dedentation
+            the ([' ' '\t']* nl)* part is to deal with blank lines with whitespace on them
+          *)
+          for i = 0 to (Futil.count_newlines lines) do
+            Lexing.new_line lexbuf;
+          done;
           emit_dent (String.length ws)
         }
-    | ">+" _* "+>"
     | [' ' '\t']+ { read lexbuf }
+    | ">+" _* "+>"
     | "=" { Eq }
     | "-" { Minus }
     | "+" { Plus }

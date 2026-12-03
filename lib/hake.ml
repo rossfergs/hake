@@ -22,19 +22,11 @@ let parse_program ~filename input_string =
     let () = log `warning (Printf.sprintf "%s: Empty input!" filename) in
     []
   else
-    (* process string to remove \n\s*\n and replace wiht \n\n *)
-    let re_remove_empty_space = Str.regexp {|^\s*$|} in
-    let re_dup_newlines = Str.regexp {|\n\n+|} in
-    let processed_input =
-      Str.global_replace re_remove_empty_space "\n\n" input_string
-      |> Str.global_replace re_dup_newlines "\n\n"
-    in
-    (* create token buffer from input *)
-    let lexbuf = Lexing.from_string processed_input in
+    let lexbuf = Lexing.from_string input_string in
     try
-      let sl = Parser.prog Lexer.read_wrap lexbuf in
+      let statements = Parser.prog Lexer.read_wrap lexbuf in
       Indent.reset ();
-      sl
+      statements
     with Parser.Error ->
       Indent.reset ();
       raise (ParserFail ("Parse error at " ^ pos_string lexbuf.lex_curr_p))

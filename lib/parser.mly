@@ -49,36 +49,19 @@ toplevel:
       Var(n, e)
     }
   | Func n = Name LParen p = separated_list(Comma, Name) RParen Colon NLine Indent b = body eof_or_dedent {
-      Func{ name = n; params = p; body = b; annotations = None }
+      Func{ name = n; params = p; body = b; type_anno = Context.init_context }
     }
   ;
 
 statement:
-  | Var n = Name Eq e = expression {
-      Var(n, e)
-    }
-  | Func n = Name LParen p = separated_list(Comma, Name) RParen Colon NLine
-      Indent {
-      do_something();
-      let b = body () in
-      do_something_else();
-      eof_or_dedent;
-      Func{ name = n; params = p; body = b; annotations = None }
-    }
   | Return e = expression? {
       Return e
     }
-  ;
-
-
-body_add_to_ctx_stack:
-  | {
-      ctx_stack := Context.push_empty !ctx_stack
-    }
+  | s = toplevel { s }
   ;
 
 body:
-  | body_add_to_ctx_stack; ss = separated_list(NLine+, statement) { ss }
+  | ss = separated_list(NLine+, statement) { ss }
   ;
 
 expression:

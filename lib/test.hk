@@ -5,7 +5,7 @@ func addOne(num):
     var zero = 0
     return num + one + zero
 
-func test(a, b , c):
+func test(a, b, c):
     func innerTest(testing):
         return testing
     var out = a
@@ -16,10 +16,4 @@ func test():
       func _test(testing):
           var x = y
           return __test(x)
-
-
-
-
-
-
 

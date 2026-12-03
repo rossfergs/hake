@@ -68,25 +68,3 @@ and infer_var ctx_stack name expr =
   when we encounter a func statement, we infer its type, if in the example of
 
 *)
-
-(** Infers a type for a given in and adds it to the context refers to *)
-and infer_body ctx body =
-  let check_against_return_type expected actual =
-    match (expected, actual) with
-    | (Some _, Some _ | None, None) when expected = actual -> exp
-    | _, _ -> unexpected_return_type expected actual
-  in
-  let rec impl ctx param_vars return_type = function
-    | [] -> ctx
-    | Var _ :: _ | Func _ :: _ | Return _ :: _ -> Futil.todo ()
-    | s :: ss ->
-        let new_ctx = infer_statement ctx s in
-        impl new_ctx param_vars return_type ss
-  in
-  impl ctx params_and_type_vars body
-
-and infer_statement ctx (statement : statement) =
-  match statement with
-  | Var (name, expr) -> infer_var ctx name expr
-  | Func { name; params; body } -> infer_func ctx name params body
-  | Return _ -> Futil.todo ()
