@@ -12,11 +12,12 @@ type expr =
 
 type statement =
   | Var of string * expr
-  | Return of expr option
-  | Func of
-    { name : string;
-      params: string list;
-      body: statement list;
+  | Func of {
+      name : string;
+      params : string list;
+      body : statement list;
+      type_anno : Context.t;
     }
+  | Return of expr option
 
 type prog = statement list

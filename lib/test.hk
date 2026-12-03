@@ -5,18 +5,17 @@ func addOne(num):
     var zero = 0
     return num + one + zero
 
-func test():
-    func _test(testing):
+func test(a, b , c):
+    func innerTest(testing):
         return testing
-    return
+    var out = a
+    return a + b
 
 func test():
     func _test(testing):
       func _test(testing):
           var x = y
           return __test(x)
-      return __test(x)
-    return __test(x)
 
 
 

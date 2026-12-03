@@ -2,9 +2,9 @@
  (modules parser))
 
 (ocamllex
-  (modules lexer))
+ (modules lexer))
 
 (library
  (name hake)
  (libraries str unix)
- (modules hake futil ast lexer parser indent interpreter))
+ (modules hake futil ast types context infer lexer parser indent interpreter))

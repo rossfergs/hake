@@ -49,7 +49,7 @@ let check_indentation size =
   if size > get_level () then 
     raise (BadIndentError (Printf.sprintf "Unexpected indentation level! Current level: %d, Inbetween blocks with level %d or level %d" size (get_level ()) (get_lower_level ()))) 
   else 
-  ();
+  ()
 
 (** Unindent and add necessary tokens to the queue, a NLine is always added to the queue *)
 let handle_unindent size =

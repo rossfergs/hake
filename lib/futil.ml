@@ -1,3 +1,56 @@
+exception ToDo of string
+
+let string_of_chars = List.fold_left (fun acc c -> acc ^ String.make 1 c) ""
+
+(** function to create a string representing a list of ints *)
+let string_of_int_list il =
+  let rec impl = function
+    | [] -> ""
+    | x :: [] -> Printf.sprintf "%d" x
+    | x :: xs -> Printf.sprintf "%d;" x ^ impl xs
+  in
+  "[" ^ impl il ^ "]"
+
+let run_cmd cmd =
+  let ic = Unix.open_process_in cmd in
+  let result = input_line ic in
+  close_in ic;
+  result
+
+let rand_from_list = function
+  | [] -> raise (Invalid_argument "empty list given to Futil.rand_from_list")
+  | ls -> List.nth ls (Random.int (List.length ls))
+
+let rand_from_list_opt = function
+  | [] -> None
+  | ls -> Some (List.nth ls (Random.int (List.length ls)))
+
+let range ?(inc = 1) s e =
+  let rec range_impl current acc =
+    if current >= e then List.rev acc
+    else range_impl (current + inc) (current :: acc)
+  in
+  range_impl s []
+
+let ( -- ) = range
+
+let read_lines filename : string list =
+  In_channel.with_open_text filename In_channel.input_lines
+
+let read_lines_concat filename = filename |> read_lines |> String.concat "\n"
+
+let quicksort comparitor list =
+  let rec quicksort_impl = function
+    | [] -> []
+    | x :: xs ->
+        let left, right = List.partition (comparitor x) xs in
+        quicksort_impl left @ [ x ] @ quicksort_impl right
+  in
+  quicksort_impl list
+
+let todo ?message () =
+  match message with None -> raise (ToDo "") | Some msg -> raise (ToDo msg)
+
 module Math = struct
   (* moronic function to get evens from a starting point *)
   let relative_even number start =
@@ -84,8 +137,8 @@ module Logging = struct
   (** list of previous logs *)
   let previous_logs = ref []
 
-  (** List of levels for logging *)
   type level = [ `trace | `debug | `info | `warning | `error | `fatal ]
+  (** List of levels for logging *)
 
   (** Property for current project module prefix *)
   let module_name_prefix = "Hake__"
@@ -153,57 +206,6 @@ module String_map = struct
   let rec add_list l m =
     match l with [] -> m | (k, v) :: xs -> add_list xs (add k v m)
 end
-
-let string_of_chars = List.fold_left (fun acc c -> acc ^ String.make 1 c) ""
-
-(** function to create a string representing a list of ints *)
-let string_of_int_list il =
-  let rec impl = function
-    | [] -> ""
-    | x :: [] -> Printf.sprintf "%d" x
-    | x :: xs -> Printf.sprintf "%d;" x ^ impl xs
-  in
-  "[" ^ impl il ^ "]"
-
-let run_cmd cmd =
-  let ic = Unix.open_process_in cmd in
-  let result = input_line ic in
-  close_in ic;
-  result
-
-let rand_from_list = function
-  | [] -> raise (Invalid_argument "empty list given to Futil.rand_from_list")
-  | ls -> List.nth ls (Random.int (List.length ls))
-
-let rand_from_list_opt = function
-  | [] -> None
-  | ls -> Some (List.nth ls (Random.int (List.length ls)))
-
-let range ?(inc = 1) s e =
-  let rec range_impl current acc =
-    if current >= e then List.rev acc
-    else range_impl (current + inc) (current :: acc)
-  in
-  range_impl s []
-
-let ( -- ) = range
-
-let read_lines filename : string list =
-  In_channel.with_open_text filename In_channel.input_lines
-
-let read_lines_concat filename =
-  filename
-  |> read_lines
-  |> String.concat "\n"
-
-let quicksort comparitor list =
-  let rec quicksort_impl = function
-    | [] -> []
-    | x :: xs ->
-        let left, right = List.partition (comparitor x) xs in
-        quicksort_impl left @ [ x ] @ quicksort_impl right
-  in
-  quicksort_impl list
 
 module Windower = struct
   type option = Bordered | Title of string

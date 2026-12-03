@@ -1,5 +1,7 @@
 %{
 open Ast
+
+let ctx_stack = ref Context.init_stack
 %}
 
 %token <int> Int
@@ -28,12 +30,13 @@ open Ast
 
 %type <expr> expression
 %type <statement> statement
+%type <statement> toplevel
 
 %start <statement list> prog
 %%
 
 prog:
-  | NLine* ss = separated_list(NLine+, statement) Eof { ss }
+  | NLine* ss = separated_list(NLine+, toplevel) Eof { ss }
   ;
 
 eof_or_dedent:
@@ -41,20 +44,41 @@ eof_or_dedent:
   | Dedent { () }
   ;
 
-statement:
+toplevel:
   | Var n = Name Eq e = expression {
       Var(n, e)
     }
   | Func n = Name LParen p = separated_list(Comma, Name) RParen Colon NLine Indent b = body eof_or_dedent {
-      Func{ name = n; params = p; body = b }
+      Func{ name = n; params = p; body = b; annotations = None }
+    }
+  ;
+
+statement:
+  | Var n = Name Eq e = expression {
+      Var(n, e)
+    }
+  | Func n = Name LParen p = separated_list(Comma, Name) RParen Colon NLine
+      Indent {
+      do_something();
+      let b = body () in
+      do_something_else();
+      eof_or_dedent;
+      Func{ name = n; params = p; body = b; annotations = None }
     }
   | Return e = expression? {
       Return e
     }
   ;
 
+
+body_add_to_ctx_stack:
+  | {
+      ctx_stack := Context.push_empty !ctx_stack
+    }
+  ;
+
 body:
-  | ss = separated_list(NLine+, statement) { ss }
+  | body_add_to_ctx_stack; ss = separated_list(NLine+, statement) { ss }
   ;
 
 expression:
