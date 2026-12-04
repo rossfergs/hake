@@ -1,6 +1,5 @@
 open Futil.String_map
 
-exception UnboundVariable of string
 exception TypeError of string
 
 (* TypeVar's int is for identifier, and will be used to track individual type vars *)
