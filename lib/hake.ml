@@ -1,4 +1,5 @@
 open Lexing
+open Context
 
 module Test_utils = struct
   let read_file filename = Futil.read_lines_concat filename
@@ -30,8 +31,3 @@ let parse_program ~filename input_string =
     with Parser.Error ->
       Indent.reset ();
       raise (ParserFail ("Parse error at " ^ pos_string lexbuf.lex_curr_p))
-
-let interpret filename =
-  let file_contents = Futil.read_lines_concat filename in
-  let ast = parse_program ~filename file_contents in
-  Interpreter.interpret ast

@@ -204,15 +204,22 @@ end
 module Int_tuple_map = struct
   include Map.Make (Tuple.Make (Int) (Int))
 
-  let rec add_list l m =
-    match l with [] -> m | (k, v) :: xs -> add_list xs (add k v m)
+  let rec add_list (m : 'a t) (l : (key * 'a) list) : 'a t =
+    match l with [] -> m | (k, v) :: xs -> add_list (add k v m) xs
+end
+
+module Int_map = struct
+  include Map.Make (Int)
+
+  let rec add_list (m : 'a t) (l : (key * 'a) list) : 'a t =
+    match l with [] -> m | (k, v) :: xs -> add_list (add k v m) xs
 end
 
 module String_map = struct
   include Map.Make (String)
 
-  let rec add_list l m =
-    match l with [] -> m | (k, v) :: xs -> add_list xs (add k v m)
+  let rec add_list (m : 'a t) (l : (key * 'a) list) : 'a t =
+    match l with [] -> m | (k, v) :: xs -> add_list (add k v m) xs
 end
 
 module Windower = struct

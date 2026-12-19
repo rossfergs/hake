@@ -10,7 +10,7 @@ let init_stack = [ init_context ]
 (** Binds name to type in a given context *)
 let add ctx name ty = Futil.String_map.add name ty ctx
 
-(** Adds a new empty context onto a context stack *)
+(** Adds a new empty stack onto a context stack *)
 let push_empty cs = init_context :: cs
 
 (** find the type binding for name in given context stack *)
@@ -25,12 +25,10 @@ let get_type_from_context_stack name cs =
 let update_type_var context_stack ty_var_id ty =
   let rec update_type_vars ctx =
     let open Types in
-    let name_update_pairs =
-      Futil.String_map.to_list ctx
-      |> List.filter_map (fun (n, t) ->
-          if t = TypeVar ty_var_id then Some (n, ty) else None)
-    in
-    Futil.String_map.add_list name_update_pairs ctx
+    Futil.String_map.to_list ctx
+    |> List.filter_map (fun (n, t) ->
+        if t = TypeVar ty_var_id then Some (n, ty) else None)
+    |> Futil.String_map.add_list ctx
   in
   List.map update_type_vars context_stack
 

@@ -1,5 +1,6 @@
 %{
 open Ast
+open Infer
 
 let ctx_stack = ref Context.init_stack
 %}
@@ -46,10 +47,21 @@ eof_or_dedent:
 
 toplevel:
   | Var n = Name Eq e = expression {
+      ctx_stack := infer_var !ctx_stack n e;
       Var(n, e)
     }
-  | Func n = Name LParen p = separated_list(Comma, Name) RParen Colon NLine Indent b = body eof_or_dedent {
+  | Func n = Name p = param_def Colon NLine Indent b = body eof_or_dedent {
+      (* before the func is parsed we must add the params and return type to the context *)
+      (* this means we need to have some name sanitisation for return types name to ensure the user doesnt overwrite it *)
       Func{ name = n; params = p; body = b; type_anno = Context.init_context }
+    }
+  ;
+
+param_def:
+  | LParen p = separated_list(Comma, Name) RParen {
+      (* this rule is created in order to add the current params and return to the *)
+      List.iter (p -> )
+      p
     }
   ;
 
